@@ -6,7 +6,7 @@ O deploy existente é acionado por push no branch `producao` e usa as credenciai
 
 O workflow atualiza o checkout existente da VPS, reconstrói o container, aplica as migrações e executa `python manage.py popular_catalogo` dentro do Compose antes de iniciar o serviço. A carga é idempotente: mantém 800 produtos, com 100 por categoria, e atualiza os registros sem substituir o arquivo de banco persistente da VPS. As fotos locais do catálogo são versionadas em `media/` e acompanham o checkout.
 
-O `.env` e `db.sqlite3` ficam fora do Git. O `.env` da VPS precisa manter `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` e as demais configurações de produção. O volume `.:/app` do Compose mantém o banco SQLite e os arquivos da aplicação no diretório do projeto da VPS.
+O `.env` fica fora do Git e mantém `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` e as credenciais do PostgreSQL. O Compose mantém o banco no volume nomeado `postgres_data` e as fotos em `media_data`; `docker compose down` preserva esses volumes. As imagens versionadas em `media/` são incluídas na carga do catálogo e copiadas para o volume persistente.
 
 ## Qualidade e testes
 

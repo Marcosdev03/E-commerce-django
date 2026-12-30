@@ -1,12 +1,42 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: ecommerce-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   ecommerce:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: ecommerce
     restart: unless-stopped
     env_file:
       - .env
     ports:
-      - "8004:8000"
+      - "127.0.0.1:8004:8000"
     volumes:
-      - .:/app
-    
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - ecommerce_network
+
+volumes:
+  postgres_data:
+  media_data:
+
+networks:
+  ecommerce_network:
+    driver: bridge
