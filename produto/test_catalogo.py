@@ -122,6 +122,8 @@ class PopularCatalogoCommandTests(TestCase):
         self.assertTrue(Categoria.objects.filter(pk=categoria_manual.pk).exists())
 
         catalog_products = list(Produto.objects.filter(slug__startswith="vitrine-real-").select_related("categoria"))
+        limite_slug = Produto._meta.get_field("slug").max_length
+        self.assertTrue(all(len(produto.slug) <= limite_slug for produto in catalog_products))
         self.assertEqual({produto.imagem.name for produto in catalog_products}, {
             item["image_local"] for item in json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["items"]
         })

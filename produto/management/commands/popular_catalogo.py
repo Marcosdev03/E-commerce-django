@@ -136,7 +136,9 @@ class Command(BaseCommand):
 
             texto = textos.get(str(item_id), {})
             nome = texto.get("nome_pt") or nome_original
-            slug = f"vitrine-real-{item_id}-{slugify(nome)[:70]}"
+            prefixo_slug = f"vitrine-real-{item_id}-"
+            limite_slug = Produto._meta.get_field("slug").max_length
+            slug = prefixo_slug + slugify(nome)[: limite_slug - len(prefixo_slug)]
             if slug in slugs_catalogo:
                 raise CommandError(f"O slug '{slug}' se repete no catálogo.")
             slugs_catalogo.add(slug)
