@@ -23,10 +23,10 @@ jobs:
             git fetch origin
             git reset --hard origin/producao
             git clean -fd
-            docker compose down
             docker compose build
-            docker compose run --rm ecommerce python manage.py popular_catalogo
+            docker compose run --rm --no-deps -v "$PWD/media:/seed_media:ro" --entrypoint sh ecommerce -c 'cp -a /seed_media/. /app/media/'
             docker compose up -d
+            docker compose run --rm ecommerce python manage.py popular_catalogo
             docker image prune -f
             sleep 10
             curl --fail --silent --show-error --head https://lojatech.store
