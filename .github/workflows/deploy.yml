@@ -29,4 +29,4 @@ jobs:
             docker compose run --rm ecommerce python manage.py popular_catalogo
             docker image prune -f
             sleep 10
-            curl --fail --silent --show-error --head https://lojatech.store
+            curl --fail --silent --show-error --location --max-redirs 5 --head https://lojatech.store
