@@ -23,11 +23,7 @@
                         <td>{{ item.variacao }}</td>
                         <td>{{ item.quantidade }}</td>
                         <td>
-                            {% if item.preco_promocional %}
-                            {{ item.preco_promocional|formata_preco }}
-                            {% else %}
-                            {{ item.preco|formata_preco }}
-                            {% endif %}
+                            {{ item.total|formata_preco }}
                         </td>
                     </tr>
                     {% endfor %}

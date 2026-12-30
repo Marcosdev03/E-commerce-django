@@ -1,36 +1,24 @@
-# Deploy e Manutencao
+# Deploy e Manutenção
 
-## Checklist para producao
+## Publicação na VPS
 
-- definir `DEBUG = False`
-- configurar `ALLOWED_HOSTS`
-- remover `debug_toolbar` de producao
-- mover `SECRET_KEY` para variavel de ambiente
-- configurar estrategia de static/media para servidor alvo
-- habilitar logs de aplicacao e erros
+O deploy existente é acionado por push no branch `producao` e usa as credenciais e o caminho configurados nos secrets do GitHub Actions (`VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` e `VPS_PROJECT_PATH`).
+
+O workflow atualiza o checkout existente da VPS, reconstrói o container, aplica as migrações e executa `python manage.py popular_catalogo` dentro do Compose antes de iniciar o serviço. A carga é idempotente: mantém 800 produtos, com 100 por categoria, e atualiza os registros sem substituir o arquivo de banco persistente da VPS. As fotos locais do catálogo são versionadas em `media/` e acompanham o checkout.
+
+O `.env` e `db.sqlite3` ficam fora do Git. O `.env` da VPS precisa manter `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` e as demais configurações de produção. O volume `.:/app` do Compose mantém o banco SQLite e os arquivos da aplicação no diretório do projeto da VPS.
 
 ## Qualidade e testes
 
-Estado atual:
+Antes de publicar, rode:
 
-- existem arquivos `tests.py` nos apps
-- ainda nao ha testes implementados
+```bash
+python manage.py test
+```
 
-Recomendado:
+Depois do deploy, o workflow verifica a resposta HTTP de `https://lojatech.store`.
 
-1. cobrir fluxo de autenticacao e perfil
-2. cobrir regras do carrinho e estoque
-3. cobrir criacao e transicao de status do pedido
-4. cobrir validacoes de CPF e CEP
-
-## Melhorias tecnicas recomendadas
-
-- criar `requirements.txt` ou `pyproject.toml`
-- implementar endpoint de atualizacao de quantidade no carrinho
-- revisar endpoint placeholder de exclusao em `produto/views.py`
-- revisar internacionalizacao (`LANGUAGE_CODE`) para padrao Django
-
-## Referencias internas
+## Referências internas
 
 - Diagnostico de rotas: `DOCUMENTACAO_ERRO_URLS.md`
 - Documento principal: `README.MD`

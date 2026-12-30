@@ -1,0 +1,14 @@
+{% load omfilters %}
+<div class="offer-price-details">
+    {% if desconto %}<span class="offer-old-price">{{ preco_base|formatar_preco }}</span>{% endif %}
+    <div class="offer-current-row">
+        {% with partes=preco_atual|preco_em_partes %}
+        <span class="offer-current-price">{{ partes.inteiro }}<sup>{{ partes.centavos }}</sup></span>
+        {% endwith %}
+        {% if desconto %}<span class="offer-discount" aria-label="{{ desconto }} por cento de desconto demonstrativo">{{ desconto }}% OFF</span>{% endif %}
+    </div>
+    <div class="offer-pix">no Pix</div>
+    <div class="offer-installments">ou {{ preco_base|formatar_preco }} em 6x</div>
+    <div class="offer-installment-value">{{ parcelas|formatar_preco }} sem juros</div>
+    <div class="offer-shipping" aria-label="Frete grátis FULL, condição demonstrativa">Frete grátis <span aria-hidden="true">⚡</span> <strong>FULL</strong></div>
+</div>

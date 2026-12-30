@@ -3,11 +3,11 @@
     <ul class="pagination">
         {% if page_obj.has_previous %}
         <li class="page-item">
-            <a class="page-link" href="?page=1{% if extra_query %}&{{ extra_query }}{% endif %}">&laquo;</a>
+            <a class="page-link" href="?page=1{% if extra_query %}&{{ extra_query }}{% endif %}" aria-label="Ir para a primeira página">&laquo;</a>
         </li>
         <li class="page-item">
             <a class="page-link"
-                href="?page={{ page_obj.previous_page_number }}{% if extra_query %}&{{ extra_query }}{% endif %}">&lsaquo;</a>
+                href="?page={{ page_obj.previous_page_number }}{% if extra_query %}&{{ extra_query }}{% endif %}" aria-label="Ir para a página anterior">&lsaquo;</a>
         </li>
         {% endif %}
 
@@ -15,7 +15,7 @@
 
         {% if page_obj.number == num %}
         <li class="page-item active">
-            <a class="page-link" href="?page={{ num }}{% if extra_query %}&{{ extra_query }}{% endif %}">{{ num }}</a>
+            <a class="page-link" href="?page={{ num }}{% if extra_query %}&{{ extra_query }}{% endif %}" aria-current="page">{{ num }}</a>
         </li>
         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li class="page-item">
             <a class="page-link" href="?page={{ num }}{% if extra_query %}&{{ extra_query }}{% endif %}">{{ num }}</a>
@@ -27,11 +27,11 @@
             {% if page_obj.has_next %}
             <li class="page-item">
                 <a class="page-link"
-                    href="?page={{ page_obj.next_page_number }}{% if extra_query %}&{{ extra_query }}{% endif %}">&rsaquo;</a>
+                    href="?page={{ page_obj.next_page_number }}{% if extra_query %}&{{ extra_query }}{% endif %}" aria-label="Ir para a próxima página">&rsaquo;</a>
             </li>
             <li class="page-item">
                 <a class="page-link"
-                    href="?page={{ page_obj.paginator.num_pages }}{% if extra_query %}&{{ extra_query }}{% endif %}">&raquo;</a>
+                    href="?page={{ page_obj.paginator.num_pages }}{% if extra_query %}&{{ extra_query }}{% endif %}" aria-label="Ir para a última página">&raquo;</a>
             </li>
             {% endif %}
     </ul>

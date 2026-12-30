@@ -15,21 +15,22 @@
 
         <div class="table-responsive">
             <table class="table">
+                <thead>
+                    <tr>
+                        <th class="d-none d-lg-table-cell">Imagem</th>
+                        <th scope="col">Produto</th>
+                        <th scope="col">Variação</th>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for linha in carrinho.values %}
                 <tr>
-                    <th class="d-none d-lg-block">Imagem</th>
-                    <th>Produto</th>
-                    <th>V.</th>
-                    <th>QTD.</th>
-                    <th>Total</th>
-                </tr>
-
-
-                {% for linha in request.session.carrinho.values %}
-                <tr>
-                    <td class="d-none d-lg-block">
+                    <td class="d-none d-lg-table-cell">
                         {% if linha.imagem %}
                         {% get_media_prefix as media_prefix %}
-                        <img class="cart-img" src="{{ media_prefix }}{{ linha.imagem }}" alt="Imagem do produto">
+                        <img class="cart-img" src="{{ media_prefix }}{{ linha.imagem }}" alt="{{ linha.produto_nome }}">
                         {% endif %}
                     </td>
                     <td>
@@ -37,26 +38,33 @@
                         <form class="d-inline" method="post" action="{% url 'carrinho_de_compras:remover' %}">
                             {% csrf_token %}
                             <input type="hidden" name="vid" value="{{ linha.variacao_id }}">
-                            <button class="btn btn-link ml-3 p-0" type="submit" aria-label="Remover produto">
+                            <button class="btn btn-link ml-3 p-0" type="submit" aria-label="Remover {{ linha.produto_nome }} do carrinho">
                                 <i class="fas fa-times-circle text-danger" aria-hidden="true"></i>
                             </button>
                         </form>
                     </td>
                     <td>{{ linha.variacao_nome }}</td>
-
                     <td>
-                        {{ linha.quantidade }} x
-                        {% if linha.preco_unitario_promocional %}
-                        {{ linha.preco_unitario_promocional|formata_preco }}
-
-
-                        {% else %}
-                        {{ linha.preco_unitario|formata_preco }}
-
-                        {% endif %}
-
+                        <form method="post" action="{% url 'carrinho_de_compras:atualizar' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="vid" value="{{ linha.variacao_id }}">
+                            <label class="sr-only" for="quantidade-{{ linha.variacao_id }}">Quantidade de {{ linha.produto_nome }}</label>
+                            <div class="input-group input-group-sm" style="max-width: 150px;">
+                                <input id="quantidade-{{ linha.variacao_id }}" class="form-control" type="number"
+                                    name="quantidade" min="1" max="{{ linha.estoque }}" value="{{ linha.quantidade }}" required>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-primary" type="submit">Atualizar</button>
+                                </div>
+                            </div>
+                        </form>
+                        <small class="text-muted">
+                            {% if linha.preco_unitario_promocional %}
+                            {{ linha.preco_unitario_promocional|formata_preco }} cada
+                            {% else %}
+                            {{ linha.preco_unitario|formata_preco }} cada
+                            {% endif %}
+                        </small>
                     </td>
-
                     {% if linha.preco_quantitativo_promocional %}
                     <td>{{ linha.preco_quantitativo_promocional|formata_preco }}</td>
                     {% else %}
@@ -64,8 +72,7 @@
                     {% endif %}
                 </tr>
                 {% endfor %}
-
-
+                </tbody>
             </table>
         </div>
     </div>
@@ -98,6 +105,7 @@
     <div class="col">
         <h3>Carrinho de compras</h3>
         <p class="lead">O carrinho de compras está vazio.</p>
+        <a class="btn btn-primary" href="{% url 'produto:lista' %}">Voltar à vitrine</a>
     </div>
 </div>
 

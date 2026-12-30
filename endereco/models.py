@@ -57,7 +57,7 @@ class Endereco(models.Model):
         """
         error_messages = {}
 
-        if re.search(r'[^0-9]', self.cep) or len(self.cep) < 8:
+        if not re.fullmatch(r'[0-9]{8}', self.cep or ''):
             error_messages['cep'] = 'O CEP deve conter apenas números e ter 8 dígitos.'
 
         if error_messages:

@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 
 from .models import Endereco
@@ -22,7 +24,7 @@ class EnderecoForm(forms.ModelForm):
             field.widget.attrs.update({'class': 'form-control'})
 
     def clean_cep(self):
-        cep = ''.join(filter(str.isdigit, self.cleaned_data.get('cep', '')))
-        if len(cep) != 8:
+        cep = self.cleaned_data.get('cep', '').strip()
+        if not re.fullmatch(r'[0-9]{5}-?[0-9]{3}', cep):
             raise forms.ValidationError('Digite um CEP válido com 8 dígitos.')
-        return cep
+        return cep.replace('-', '')

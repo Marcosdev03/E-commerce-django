@@ -1,98 +1,72 @@
 {% extends "base.html" %}
 {% load omfilters %}
 
+{% block title %}{{ produto.nome }} — {% endblock %}
+
 {% block conteudo %}
-<div class="row">
-    <div class="col-lg-12">
-        <div class="row">
-            <div class="col-lg">
-                <div class="row no-gutters">
-                    <div class="col-lg-12">
-                        {% if produto.imagem %}
-                        <img class="img-fluid" src="{{ produto.imagem.url }}">
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
+<nav class="detail-breadcrumb" aria-label="Navegação estrutural">
+    <a href="{% url 'produto:lista' %}">Início</a><span>›</span>
+    {% if produto.categoria %}<a href="{% url 'produto:lista' %}?categoria={{ produto.categoria.slug }}">{{ produto.categoria.nome }}</a><span>›</span>{% endif %}
+    <span>{{ produto.nome }}</span>
+</nav>
 
-            <div class="col-lg">
-                <div class="mt-4 mt-lg-0">
-                    <h1 class="h2">{{ produto.nome }}</h1>
-                    <p class="lead">{{ produto.descricao_curta }}</p>
-                    <p class="lead">
-                        {% if produto.preco_marketing_promocional %}
-                        <span id="variation-preco-promocional" class="lead product-price">
-                            {{ produto.preco_marketing_promocional|formatar_preco }}
-                        </span>
-
-                        <span id="variation-preco" class="lead product-old-price text-muted">
-                            {{ produto.preco_marketing|formatar_preco }}
-                        </span>
-
-                        {% else %}
-                        <span id="variation-preco" class="lead product-price">
-                            {{ produto.preco_marketing|formatar_preco}}
-                        </span>
-                        {% endif %}
-                    </p>
-
-                    <form action="{% url 'carrinho_de_compras:adicionaraocarrinho' %}" method="post"
-                        id="form-add-to-cart">
-                        {% csrf_token %}
-
-                        <div class="form-group">
-                            <select id="select-variacoes" name="vid" class="form-control form-control-lg">
-                                {% for variacao in produto.variacao_set.all %}
-
-                                {% if variacao.preco_promocional %}
-                                <option data-preco="{{ variacao.preco|formatar_preco }}"
-                                    data-preco-promocional="{{ variacao.preco_promocional|formatar_preco }}"
-                                    value="{{ variacao.id }}">
-                                    {% if variacao.nome %}
-                                    {{variacao.nome}}
-                                    {% else %}
-                                    {{variacao.nome}}
-                                    {% endif %}
-                                </option>
-
-                                {% else %}
-
-                                <option data-preco="{{ variacao.preco|formatar_preco }}" value="{{ variacao.id }}">
-                                    {% if variacao.nome %}
-                                    {{variacao}}
-                                    {% else %}
-                                    {{variacao}}
-                                    {% endif %}
-                                </option>
-                                {% endif %}
-
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="text-left">
-                            <button type="submit" class="btn btn-primary btn-lg btn-block">
-                                <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-                                Adicionar ao carrinho
-                            </button>
-                        </div>
-                    </form>
-
-                </div>
-            </div>
+<section class="detail-layout">
+    <div class="detail-gallery">
+        <div class="detail-image-wrap">
+            {% if produto.imagem %}<img class="detail-image" src="{{ produto.imagem.url }}" alt="Foto de {{ produto.nome }}">
+            {% else %}<span class="detail-fallback">✦</span>{% endif %}
+            {% with desconto=produto|percentual_desconto %}
+            <span class="sale-pill detail-sale-pill" {% if not desconto %}hidden{% endif %}>{{ desconto }}% DE ESTUDO</span>
+            {% endwith %}
         </div>
-
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="mt-5 mb-5">
-                    <h2 class="text-center">{{ produto.nome }}</h2>
-                    {{ produto.descricao_longa|linebreaks }}
-                </div>
-            </div>
-        </div>
-
+        <div class="detail-image-caption"><span>✳ &nbsp; SELEÇÃO LOJA TECH</span><span>Foto do produto</span></div>
     </div>
-</div>
 
+    <div class="detail-information">
+        {% if produto.categoria %}<a class="product-category detail-category" href="{% url 'produto:lista' %}?categoria={{ produto.categoria.slug }}">{{ produto.categoria.nome }}</a>{% endif %}
+        <h1>{{ produto.nome }}</h1>
+        <p class="detail-lead">{{ produto.descricao_curta }}</p>
+        <div class="detail-social-proof"><span class="study-badge">DADOS DE ESTUDO</span><small>Valores e informações de demonstração</small></div>
 
+        <div class="detail-price-box">
+            <span class="detail-price-label">PREÇO DE DEMONSTRAÇÃO</span>
+            <div class="detail-price-line">
+                <span id="variation-preco" class="detail-price" {% if produto.preco_marketing_promocional and produto.preco_marketing_promocional < produto.preco_marketing %}hidden{% endif %}>{{ produto.preco_marketing|formatar_preco }}</span>
+                <span id="variation-preco-promocional" class="detail-price" {% if not produto.preco_marketing_promocional or produto.preco_marketing_promocional >= produto.preco_marketing %}hidden{% endif %}>{{ produto.preco_marketing_promocional|formatar_preco }}</span>
+                <span id="variation-preco-original" class="detail-old-price" {% if not produto.preco_marketing_promocional or produto.preco_marketing_promocional >= produto.preco_marketing %}hidden{% endif %}>{{ produto.preco_marketing|formatar_preco }}</span>
+            </div>
+            {% with desconto=produto|percentual_desconto %}
+            <span class="detail-saving" {% if not desconto %}hidden{% endif %}>Redução demonstrativa de {{ desconto }}%.</span>
+            {% endwith %}
+            <span class="detail-payment">Preço e estoque são valores de estudo local.</span>
+        </div>
+
+        <form action="{% url 'carrinho_de_compras:adicionaraocarrinho' %}" method="post" id="form-add-to-cart" class="detail-buy-form">
+            {% csrf_token %}
+            {% if variacoes %}
+            <label for="select-variacoes">Opção</label>
+            <select id="select-variacoes" name="vid" class="form-control detail-variation-select">
+                {% for variacao in variacoes %}
+                <option
+                    data-preco="{{ variacao.preco|formatar_preco }}"
+                    data-preco-valor="{{ variacao.preco }}"
+                    {% if variacao.preco_promocional and variacao.preco_promocional < variacao.preco %}data-preco-promocional="{{ variacao.preco_promocional|formatar_preco }}" data-preco-promocional-valor="{{ variacao.preco_promocional }}"{% endif %}
+                    value="{{ variacao.id }}">{{ variacao.nome|default:"Unidade" }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            <button type="submit" class="detail-buy-button"><span>Adicionar à sacola</span><span aria-hidden="true">→</span></button>
+        </form>
+        <div class="detail-assurances">
+            <div><span>◷</span><p><b>Informações claras</b><small>Confira os detalhes da seleção</small></p></div>
+            <div><span>♡</span><p><b>Feito para escolher com calma</b><small>Conheça cada item da coleção</small></p></div>
+        </div>
+    </div>
+</section>
+
+<section class="detail-description">
+    <span class="eyebrow section-eyebrow">CONHEÇA MELHOR</span>
+    <h2>Um pouco mais sobre <em>{{ produto.nome }}</em></h2>
+    <div>{{ produto.descricao_longa|linebreaks }}</div>
+</section>
 {% endblock %}

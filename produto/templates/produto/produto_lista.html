@@ -2,64 +2,212 @@
 {% load omfilters %}
 
 {% block conteudo %}
-
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card-columns">
-
-            {% for produto in produtos %}
-            <div class="card">
-
-                {% if produto.imagem %}
-                <a href="{{produto.slug}}">
-                    <img class="card-img-top" src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
-                </a>
-                {% endif %}
-                <div class="card-body">
-                    <h5 class="card-title">{{ produto.nome }}</h5>
-                    <p class="card-text">
-                        {{produto.descricao_curta}}
-                    </p>
-                    <div class="container product-price-block text-center">
-
-                        {% if produto.preco_marketing_promocional|formatar_preco %}
-                        <span class="product-price">
-                            {{produto.preco_marketing_promocional | formatar_preco }}
-                        </span>
-                        <span class="product-old-price text-muted">
-                            {{ produto.preco_marketing | formatar_preco }}
-                        </span>
-                        {% else %}
-                        <span class="product-price">
-                            {{ produto.preco_marketing | formatar_preco }}
-                        </span>
-                        {% endif %}
-                    </div>
-                </div>
-                <div class="card-footer bg-transparent border-top-light-custom text-center">
-                    <a href="{{ produto.slug }}" class="btn btn-primary btn-sm m-1 btn-block">
-                        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-                        Comprar
-                    </a>
-                </div>
+{% if not busca and not categoria_selecionada and page_obj.number == 1 %}
+<section class="hero-panel hero-carousel" data-hero-carousel role="region" aria-roledescription="carrossel" aria-label="Destaques da Loja Tech">
+    {% with primeiro=produtos.0 segundo=produtos.1 terceiro=produtos.2 %}
+    <div class="hero-slide hero-slide-summer is-active" data-hero-slide role="group" aria-roledescription="slide" aria-label="Destaque 1 de 3">
+        <div class="hero-copy">
+            <span class="hero-kicker">LOJA TECH · SELEÇÃO DE ESTUDO</span>
+            <h1>Férias em casa</h1>
+            <div class="hero-offers">
+                <span class="hero-offer hero-offer-primary"><small>ATÉ</small><strong>10%</strong><b>OFF</b></span>
+                <span class="hero-offer hero-offer-secondary"><strong>100</strong><small>por categoria</small></span>
             </div>
-
-            {% endfor %}
-
-
-
-
-
+            <p>Descubra produtos para aproveitar cada momento da sua rotina.</p>
+            <a href="#vitrine" class="hero-cta">Explore a vitrine <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-visual">
+            {% if primeiro.imagem %}<div class="hero-product hero-product-one"><img src="{{ primeiro.imagem.url }}" alt="{{ primeiro.nome }}"></div>{% endif %}
+            {% if segundo.imagem %}<div class="hero-product hero-product-two"><img src="{{ segundo.imagem.url }}" alt="{{ segundo.nome }}"></div>{% endif %}
+            {% if terceiro.imagem %}<div class="hero-product hero-product-three"><img src="{{ terceiro.imagem.url }}" alt="{{ terceiro.nome }}"></div>{% endif %}
+            <span class="hero-sparkle sparkle-one" aria-hidden="true">✦</span><span class="hero-sparkle sparkle-two" aria-hidden="true">✦</span>
         </div>
     </div>
-</div>
-
-<div class="row" mt-3>
-    <div class="col">
-        {% include 'parciais/_pagination.html' %}
+    {% endwith %}
+    {% if produtos|length >= 9 %}
+    {% with primeiro=produtos.3 segundo=produtos.4 terceiro=produtos.5 %}
+    <div class="hero-slide hero-slide-tech" data-hero-slide role="group" aria-roledescription="slide" aria-label="Destaque 2 de 3" aria-hidden="true">
+        <div class="hero-copy">
+            <span class="hero-kicker">TECNOLOGIA PARA SUA ROTINA</span>
+            <h1>Mais tempo<br>para você</h1>
+            <div class="hero-offers">
+                <span class="hero-offer hero-offer-primary"><small>PREÇOS</small><strong>DEMO</strong></span>
+                <span class="hero-offer hero-offer-secondary"><strong>Fotos reais</strong><small>itens da vitrine</small></span>
+            </div>
+            <p>Encontre novidades e compare os detalhes de cada produto.</p>
+            <a href="#vitrine" class="hero-cta">Ver produtos <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-visual">
+            {% if primeiro.imagem %}<div class="hero-product hero-product-one"><img src="{{ primeiro.imagem.url }}" alt="{{ primeiro.nome }}"></div>{% endif %}
+            {% if segundo.imagem %}<div class="hero-product hero-product-two"><img src="{{ segundo.imagem.url }}" alt="{{ segundo.nome }}"></div>{% endif %}
+            {% if terceiro.imagem %}<div class="hero-product hero-product-three"><img src="{{ terceiro.imagem.url }}" alt="{{ terceiro.nome }}"></div>{% endif %}
+            <span class="hero-sparkle sparkle-one" aria-hidden="true">✦</span><span class="hero-sparkle sparkle-two" aria-hidden="true">✦</span>
+        </div>
     </div>
+    {% endwith %}
+    {% with primeiro=produtos.6 segundo=produtos.7 terceiro=produtos.8 %}
+    <div class="hero-slide hero-slide-home" data-hero-slide role="group" aria-roledescription="slide" aria-label="Destaque 3 de 3" aria-hidden="true">
+        <div class="hero-copy">
+            <span class="hero-kicker">IDEIAS PARA SUA CASA</span>
+            <h1>Seu espaço,<br>seu jeito</h1>
+            <div class="hero-offers">
+                <span class="hero-offer hero-offer-primary"><small>DESCUBRA</small><strong>100</strong><b>ITENS</b></span>
+                <span class="hero-offer hero-offer-secondary"><strong>Preços claros</strong><small>para estudo</small></span>
+            </div>
+            <p>Inspire-se com escolhas para casa, lazer e muito mais.</p>
+            <a href="#vitrine" class="hero-cta">Conheça a seleção <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-visual">
+            {% if primeiro.imagem %}<div class="hero-product hero-product-one"><img src="{{ primeiro.imagem.url }}" alt="{{ primeiro.nome }}"></div>{% endif %}
+            {% if segundo.imagem %}<div class="hero-product hero-product-two"><img src="{{ segundo.imagem.url }}" alt="{{ segundo.nome }}"></div>{% endif %}
+            {% if terceiro.imagem %}<div class="hero-product hero-product-three"><img src="{{ terceiro.imagem.url }}" alt="{{ terceiro.nome }}"></div>{% endif %}
+            <span class="hero-sparkle sparkle-one" aria-hidden="true">✦</span><span class="hero-sparkle sparkle-two" aria-hidden="true">✦</span>
+        </div>
+    </div>
+    {% endwith %}
+    <button class="hero-arrow hero-arrow-prev" type="button" data-hero-prev aria-label="Destaque anterior"><span aria-hidden="true">‹</span></button>
+    <button class="hero-arrow hero-arrow-next" type="button" data-hero-next aria-label="Próximo destaque"><span aria-hidden="true">›</span></button>
+    <div class="hero-pagination" role="group" aria-label="Escolher destaque">
+        <button class="is-active" type="button" data-hero-index="0" aria-label="Mostrar destaque 1 de 3" aria-pressed="true"></button>
+        <button type="button" data-hero-index="1" aria-label="Mostrar destaque 2 de 3" aria-pressed="false"></button>
+        <button type="button" data-hero-index="2" aria-label="Mostrar destaque 3 de 3" aria-pressed="false"></button>
+    </div>
+    {% endif %}
+</section>
 
-</div>
+{% if produtos %}
+{% if produtos|length >= 4 %}
+<section class="home-discovery-strip" aria-label="Sugestões da Loja Tech">
+    <div class="discovery-rail" data-discovery-rail>
+        {% with primeiro=produtos.0 segundo=produtos.1 destaque=produtos.2 quarto=produtos.3 %}
+        <article class="discovery-card">
+            <h2>Compre seu favorito</h2>
+            <a class="discovery-image" href="{% url 'produto:detalhe' primeiro.slug %}" aria-label="Ver {{ primeiro.nome }}">
+                {% if primeiro.imagem %}<img src="{{ primeiro.imagem.url }}" alt="{{ primeiro.nome }}" loading="lazy">{% else %}<span aria-hidden="true">✦</span>{% endif %}
+            </a>
+            <a class="discovery-product-name" href="{% url 'produto:detalhe' primeiro.slug %}">{{ primeiro.nome }}</a>
+            {% preco_oferta primeiro %}
+        </article>
 
+        <article class="discovery-card">
+            <h2>Escolha para sua sacola</h2>
+            <a class="discovery-image" href="{% url 'produto:detalhe' segundo.slug %}" aria-label="Ver {{ segundo.nome }}">
+                {% if segundo.imagem %}<img src="{{ segundo.imagem.url }}" alt="{{ segundo.nome }}" loading="lazy">{% else %}<span aria-hidden="true">✦</span>{% endif %}
+            </a>
+            <a class="discovery-product-name" href="{% url 'produto:detalhe' segundo.slug %}">{{ segundo.nome }}</a>
+            {% preco_oferta segundo %}
+            <a class="discovery-button" href="{% url 'produto:detalhe' segundo.slug %}">Ver produto</a>
+        </article>
 
+        <article class="discovery-card discovery-card-featured">
+            <a class="discovery-feature-image" href="{% url 'produto:detalhe' destaque.slug %}" aria-label="Destaque: {{ destaque.nome }}">
+                {% if destaque.imagem %}<img src="{{ destaque.imagem.url }}" alt="{{ destaque.nome }}" loading="lazy">{% endif %}
+                <span class="discovery-feature-copy"><small>DESTAQUE DA VITRINE</small><strong>{{ destaque.nome }}</strong><b>Conheça <span aria-hidden="true">→</span></b></span>
+            </a>
+        </article>
+
+        <article class="discovery-card discovery-card-info">
+            <h2>Compra de estudo</h2>
+            <span class="discovery-info-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
+            <p>Confira detalhes, preços e o fluxo local do carrinho.</p>
+            <a class="discovery-button" href="{% url 'carrinho_de_compras:carrinho' %}">Abrir sacola</a>
+        </article>
+
+        {% if produto_ate_100 %}
+        <article class="discovery-card">
+            <h2>Menos de R$100</h2>
+            <a class="discovery-image" href="{% url 'produto:detalhe' produto_ate_100.slug %}" aria-label="Ver {{ produto_ate_100.nome }}">
+                {% if produto_ate_100.imagem %}<img src="{{ produto_ate_100.imagem.url }}" alt="{{ produto_ate_100.nome }}" loading="lazy">{% else %}<span aria-hidden="true">✦</span>{% endif %}
+            </a>
+            <a class="discovery-product-name" href="{% url 'produto:detalhe' produto_ate_100.slug %}">{{ produto_ate_100.nome }}</a>
+            {% preco_oferta produto_ate_100 %}
+            <a class="discovery-button" href="{% url 'produto:detalhe' produto_ate_100.slug %}">Ver detalhes</a>
+        </article>
+        {% else %}
+        <article class="discovery-card discovery-card-info">
+            <h2>Preços de estudo</h2>
+            <span class="discovery-info-icon" aria-hidden="true"><i class="fas fa-tag"></i></span>
+            <p>Valores demonstrativos para explorar o catálogo.</p>
+            <a class="discovery-button" href="#vitrine">Ver produtos</a>
+        </article>
+        {% endif %}
+
+        <article class="discovery-card discovery-card-info">
+            <h2>Mais para explorar</h2>
+            <span class="discovery-info-icon" aria-hidden="true"><i class="fas fa-shopping-bag"></i></span>
+            <p>Encontre outras ideias entre os produtos da Loja Tech.</p>
+            <a class="discovery-button" href="#vitrine">Explorar catálogo</a>
+        </article>
+        {% endwith %}
+    </div>
+    <button class="discovery-next" type="button" data-discovery-next aria-label="Ver próximos destaques"><span aria-hidden="true">›</span></button>
+</section>
+{% endif %}
+{% endif %}
+{% endif %}
+
+<section class="catalog-section" id="vitrine">
+    <div class="catalog-heading">
+        <div>
+            <span class="eyebrow section-eyebrow">{% if categoria_selecionada %}EXPLORE A CATEGORIA{% elif busca %}RESULTADOS DA BUSCA{% else %}SELEÇÃO LOJA TECH{% endif %}</span>
+            <h2>{% if categoria_selecionada %}{{ page_obj.object_list.0.categoria.nome|default:"Nossa seleção" }}{% elif busca %}Encontramos para você{% else %}Achados que valem a descoberta<span class="heading-period">.</span>{% endif %}</h2>
+            <p class="catalog-subtitle">{% if busca %}Resultados para “{{ busca }}”{% else %}Itens escolhidos para deixar seu dia ainda melhor.{% endif %}</p>
+        </div>
+        <span class="result-count">{{ paginator.count }} {{ paginator.count|pluralize:"produto,produtos" }}</span>
+    </div>
+    {% if categorias_nav %}
+    <nav class="category-chips" aria-label="Filtrar por categoria">
+        <a class="category-chip {% if not categoria_selecionada %}is-selected{% endif %}" href="{% url 'produto:lista' %}">Tudo</a>
+        {% for categoria in categorias_nav %}
+        <a class="category-chip {% if categoria_selecionada == categoria.slug %}is-selected{% endif %}" href="{% url 'produto:lista' %}?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if produtos %}
+    <div class="product-grid">
+        {% for produto in produtos %}
+        <article class="product-card">
+            <a class="product-artwork" href="{% url 'produto:detalhe' produto.slug %}" aria-label="Ver {{ produto.nome }}">
+                {% if produto.imagem %}
+                <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}" loading="{% if forloop.counter <= 4 %}eager{% else %}lazy{% endif %}">
+                {% else %}<span class="product-art-fallback">✦</span>{% endif %}
+                <span class="artwork-arrow" aria-hidden="true">↗</span>
+            </a>
+            <div class="product-card-body">
+                <span class="product-category">{{ produto.categoria.nome }}</span>
+                <h3><a href="{% url 'produto:detalhe' produto.slug %}">{{ produto.nome }}</a></h3>
+                <p class="product-description">{{ produto.descricao_curta }}</p>
+                {% preco_oferta produto %}
+                <a href="{% url 'produto:detalhe' produto.slug %}" class="card-discover">Ver detalhes <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% if produtos_recomendados %}
+    <section class="recommendation-panel" aria-label="Mais produtos para explorar">
+        <div class="recommendation-heading">
+            <h2>Mais produtos para explorar</h2>
+            <span>Fotos e preços de demonstração</span>
+        </div>
+        <div class="recommendation-rail">
+            {% for produto in produtos_recomendados %}
+            <article class="recommendation-card">
+                <a class="recommendation-image" href="{% url 'produto:detalhe' produto.slug %}">
+                    {% if produto.imagem %}<img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}" loading="lazy">{% endif %}
+                </a>
+                <span class="product-category">{{ produto.categoria.nome }}</span>
+                <h3><a href="{% url 'produto:detalhe' produto.slug %}">{{ produto.nome }}</a></h3>
+                <span class="recommendation-price">{{ produto.preco_marketing|formatar_preco }}</span>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% else %}
+    <div class="empty-state"><span>⌕</span><h3>Nenhum achado por aqui</h3><p>Tente outro termo ou volte para ver todas as nossas escolhas.</p><a class="hero-cta" href="{% url 'produto:lista' %}">Ver a vitrine</a></div>
+    {% endif %}
+
+    <div class="pagination-wrap">{% include 'parciais/_pagination.html' %}</div>
+</section>
 {% endblock %}

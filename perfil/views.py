@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.views import View
 
@@ -25,6 +26,7 @@ class CriaPerfil(View):
         }
         return render(self.request, 'perfil/criar.html', contexto)
 
+    @transaction.atomic
     def post(self, *args, **kwargs):
         if self.request.user.is_authenticated:
             return redirect('perfil:atualizar')
@@ -68,6 +70,7 @@ class Atualizar(LoginRequiredMixin, View):
         }
         return render(self.request, 'perfil/atualizar.html', contexto)
 
+    @transaction.atomic
     def post(self, *args, **kwargs):
         perfil, _ = Perfil.objects.get_or_create(usuario=self.request.user)
         user_form = UserUpdateForm(self.request.POST, instance=self.request.user)

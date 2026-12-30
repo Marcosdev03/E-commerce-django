@@ -7,16 +7,12 @@
     <div class="col-lg-12">
         <h3 class="mb-3">Pedido #{{ pedido.id }}</h3>
         <p>Status: <strong>{{ pedido.get_status_display }}</strong></p>
-        {% if pedido.status == 'C' or pedido.status == 'P' %}
+        {% if pedido.status == 'C' %}
         <form method="post" action="{% url 'pedido:fechar-pedido' pedido.id %}">
             {% csrf_token %}
             <button class="btn btn-success mb-3" type="submit">
                 <i class="fas fa-check-circle"></i>
-                {% if pedido.status == 'C' %}
                 Enviar pedido
-                {% else %}
-                Finalizar compra
-                {% endif %}
             </button>
         </form>
         {% endif %}

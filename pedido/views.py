@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
@@ -10,6 +11,7 @@ from perfil.models import Perfil
 from .models import ItemPedido, Pedido
 
 
+@transaction.atomic
 def _criar_pedido_a_partir_do_carrinho(request):
     carrinho = request.session.get('carrinho', {})
     if not carrinho:
@@ -83,13 +85,22 @@ class FecharPedido(LoginRequiredMixin, View):
     URL: /pedido/fecharpedido/<int:pedido_id>/
     """
 
+    @transaction.atomic
     def post(self, *args, **kwargs):
         pedido_id = kwargs.get('pedido_id')
-        pedido = get_object_or_404(Pedido, id=pedido_id, usuario=self.request.user)
+        pedido = get_object_or_404(
+            Pedido.objects.select_for_update(),
+            id=pedido_id,
+            usuario=self.request.user,
+        )
 
         if pedido.status == 'C':
+            if self.request.session.get('pedido_id') != pedido.id:
+                messages.error(self.request, 'Este pedido não está ativo nesta sessão.')
+                return redirect('pedido:detalhe', pedido_id=pedido.id)
+
             pedido.status = 'P'
-            pedido.save()
+            pedido.save(update_fields=['status'])
 
             if self.request.session.get('pedido_id') == pedido.id:
                 del self.request.session['pedido_id']
@@ -99,12 +110,6 @@ class FecharPedido(LoginRequiredMixin, View):
 
             self.request.session.save()
             messages.success(self.request, 'Pedido enviado para processamento.')
-            return redirect('pedido:detalhe', pedido_id=pedido.id)
-
-        if pedido.status == 'P':
-            pedido.status = 'F'
-            pedido.save()
-            messages.success(self.request, 'Pedido finalizado com sucesso.')
             return redirect('pedido:detalhe', pedido_id=pedido.id)
 
         messages.info(self.request, 'Esse pedido já foi processado.')

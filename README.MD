@@ -48,47 +48,32 @@ media/                 # Upload de imagens
 static/                # Arquivos estáticos coletados
 ```
 
-## 4. Configuração do ambiente
+## 4. Configuração do ambiente local
 
-Como não há `requirements.txt` no repositório, instale manualmente as dependências mínimas.
+O projeto inclui requirements.txt. No PowerShell, a partir desta pasta, execute:
 
-### 4.1. Criar e ativar ambiente virtual
+    py -3.12 -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    $env:DEBUG = 'True'
+    $env:SECRET_KEY = 'chave-apenas-para-ambiente-local'
+    $env:ALLOWED_HOSTS = '127.0.0.1,localhost'
+    .\.venv\Scripts\python.exe manage.py migrate
+    .\.venv\Scripts\python.exe manage.py popular_catalogo
+    .\.venv\Scripts\python.exe manage.py runserver
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+A carga cria ou atualiza 800 itens de estudo da Loja Tech, com 100 produtos em cada uma das 8 categorias. Pode ser executada novamente sem duplicar produtos. As fotos ficam em `media/produto_imagens/loja_tech/` e `media/produto_imagens/abo/`; as fontes individuais estão em `produto/catalogo_estudo_fontes.csv`.
 
-### 4.2. Instalar dependências
+Aplicação: http://127.0.0.1:8000/
 
-```bash
-pip install django==4.2.11 pillow django-debug-toolbar
-```
+Admin: http://127.0.0.1:8000/admin/
 
-### 4.3. Aplicar migrações
+## Equipe e catálogo de demonstração
 
-```bash
-python manage.py migrate
-```
+As orientações da equipe estão em AGENTS.md. Os perfis ficam em .codex/agents/ e cobrem marketing, precificação, desenvolvimento, catálogo, direção de arte, design de interface, design visual, Mercado Livre e Shopee.
 
-### 4.4. Criar superusuário (opcional)
+O catálogo contém 800 produtos, 100 por categoria. Os 100 itens iniciais usam fotos do [DummyJSON](https://dummyjson.com/docs/products); os 700 itens adicionados usam metadados e fotos do [Amazon Berkeley Objects (ABO)](https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/index.html), licenciados em CC BY 4.0. A atribuição completa está em `produto/ATRIBUICAO_ABO.md`. `produto/catalogo_estudo_fontes.csv` registra a fonte e o caminho local de cada foto. Preços, descontos, estoque e avaliações são demonstrativos, sem pesquisa de mercado ou fornecedor. O conjunto serve para estudo local e não representa ofertas comerciais.
 
-```bash
-python manage.py createsuperuser
-```
-
-### 4.5. Rodar servidor
-
-```bash
-python manage.py runserver
-```
-
-Aplicação: `http://127.0.0.1:8000/`
-
-Admin: `http://127.0.0.1:8000/admin/`
-
-Debug Toolbar (quando `DEBUG=True`): `http://127.0.0.1:8000/__debug__/`
-
+A interface segue o perfil `designer_mercado_livre` como referência visual: amarelo `#FFE600`, azul `#3483FA`, verde `#00A650`, cabeçalho de busca, banner com fotos e prateleiras de produtos. A pilha de fontes declara Proxima Nova com Lato e fontes do sistema como fallback. O nome e a marca exibidos continuam sendo Loja Tech.
 ## 5. Configurações importantes (`loja/settings.py`)
 
 - `INSTALLED_APPS` inclui: `pedido`, `perfil`, `produto`, `endereco`, `carrinho_de_compras`, `debug_toolbar`
@@ -274,7 +259,7 @@ Antes de publicar:
 
 ## 13. Melhorias sugeridas
 
-- Criar `requirements.txt` ou `pyproject.toml`
+- Revisar e manter `requirements.txt` atualizado
 - Implementar atualização de quantidade no carrinho (`AtualizarProdutoDoCarrinho`)
 - Revisar endpoint de exclusão de produto (placeholder)
 - Cobrir fluxos críticos com testes automatizados

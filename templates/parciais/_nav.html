@@ -1,74 +1,63 @@
-<nav class="navbar navbar-dark bg-primary navbar-expand-lg">
+<nav class="navbar navbar-expand-lg navbar-modern" aria-label="Navegação principal">
+    <div class="container nav-shell">
+        <div class="nav-top-row">
+            <a class="navbar-brand navbar-brand-modern" href="{% url 'produto:lista' %}">
+                <span class="brand-mark">LT</span><span>Loja Tech</span>
+            </a>
 
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-        aria-label="Abrir menu">
-        <span class="navbar-toggler-icon"></span>
-    </button>
+            <form class="form-inline form-search-modern" method="get" action="{% url 'produto:lista' %}"
+                role="search" aria-label="Buscar produtos no catálogo">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input class="form-control input-search-modern" type="search" name="q" value="{{ busca }}"
+                    aria-label="Buscar produtos" placeholder="Buscar produtos, marcas e muito mais...">
+                <button class="btn btn-search-modern" type="submit" aria-label="Buscar">⌕</button>
+            </form>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <span class="header-study-tag">Catálogo de estudo</span>
+            <button class="navbar-toggler navbar-toggler-modern" type="button" data-toggle="collapse"
+                data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
 
-        <ul class="navbar-nav">
-            <li class="nav-item active">
-                <a class="nav-link" href="{% url 'produto:lista' %}">Home</a>
-            </li>
+        <div class="collapse navbar-collapse nav-bottom-row" id="navbarSupportedContent">
+            <div class="nav-location">
+                <span class="nav-location-icon" aria-hidden="true">⌖</span>
+                <span><small>Vitrine local</small><strong>100 produtos por categoria</strong></span>
+            </div>
 
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'perfil:atualizar' %}">Minha Conta</a>
-            </li>
+            <ul class="navbar-nav main-nav">
+                <li class="nav-item"><a class="nav-link nav-link-modern" href="{% url 'produto:lista' %}">Início</a></li>
+                <li class="nav-item dropdown">
+                    <button class="btn btn-link nav-link nav-link-modern dropdown-toggle" type="button" id="navbarDropdown"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                        aria-controls="categoryNavigationMenu">Categorias</button>
+                    <div class="dropdown-menu" id="categoryNavigationMenu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" href="{% url 'produto:lista' %}">Todas as categorias</a>
+                        {% for categoria in categorias_nav %}
+                        <a class="dropdown-item" href="{% url 'produto:lista' %}?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>
+                        {% endfor %}
+                    </div>
+                </li>
+                <li class="nav-item"><a class="nav-link nav-link-modern" href="{% url 'produto:lista' %}?categoria=tecnologia">Tecnologia</a></li>
+                <li class="nav-item"><a class="nav-link nav-link-modern" href="{% url 'produto:lista' %}?categoria=casa-e-cozinha">Casa e cozinha</a></li>
+            </ul>
 
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" data-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false">
-                    Categorias
-                </a>
-
-                <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{% url 'produto:lista' %}">Todas</a>
-                    {% for categoria in categorias_nav %}
-                    <a class="dropdown-item" href="{% url 'produto:lista' %}?categoria={{ categoria.slug }}">
-                        {{categoria.nome }}
-                    </a>
-                    {% empty %}
-                    <span class="dropdown-item text-muted">Sem categorias</span>
-                    {% endfor %}
-                </div>
-            </li>
-        </ul>
-
-        <form class="form-inline ml-2" method="get" action="{% url 'produto:lista' %}">
-            <input class="form-control mr-sm-2" type="search" name="q" value="{{ busca }}"
-                placeholder="Buscar produtos">
-            <button class="btn btn-secondary" type="submit">Buscar</button>
-        </form>
-
-        <ul class="navbar-nav ml-auto">
-            {% if request.user.is_authenticated %}
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'perfil:atualizar' %}">
-                    Ola, {{ request.user.username }}
-                </a>
-            </li>
-            <li class="nav-item">
+            <div class="nav-account">
+                {% if request.user.is_authenticated %}
+                <a class="nav-link nav-link-modern" href="{% url 'perfil:atualizar' %}">Olá, {{ request.user.username }}</a>
                 <form method="post" action="{% url 'perfil:logout' %}">
-                    {% csrf_token %}
-                    <button class="btn btn-link nav-link" type="submit">Sair</button>
+                    {% csrf_token %}<button class="btn btn-link nav-link nav-link-modern" type="submit">Sair</button>
                 </form>
-            </li>
-            {% else %}
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'perfil:login' %}">Entrar</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'perfil:perfil' %}">Criar conta</a>
-            </li>
-            {% endif %}
-            <li class="nav-item">
-                <a class="nav-link nav-cart-link active" href="{% url 'carrinho_de_compras:carrinho' %}">
-                    Carrinho <strong>{{ quantidade_total_carrinho }}x</strong>
-                    <i class="fas fa-shopping-cart"></i>
+                {% else %}
+                <a class="nav-link nav-link-modern" href="{% url 'perfil:login' %}">Entrar</a>
+                <a class="nav-link nav-link-modern" href="{% url 'perfil:perfil' %}">Criar conta</a>
+                {% endif %}
+                <a class="nav-link nav-cart-link-modern" href="{% url 'carrinho_de_compras:carrinho' %}">
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i> Sacola <strong>{{ quantidade_total_carrinho }}</strong>
                 </a>
-            </li>
-        </ul>
-
+            </div>
+        </div>
     </div>
 </nav>

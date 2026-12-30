@@ -1,4 +1,5 @@
 import os
+import mimetypes
 import dj_database_url
 from pathlib import Path
 from django.contrib.messages import constants
@@ -41,6 +42,8 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 FORCE_SCRIPT_NAME = os.getenv('FORCE_SCRIPT_NAME', '') or None
+SCRIPT_PREFIX = FORCE_SCRIPT_NAME or ''
+mimetypes.add_type('image/webp', '.webp')
 
 
 # Application definition
@@ -154,13 +157,13 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
-STATIC_URL = f'{FORCE_SCRIPT_NAME}/static/'
+STATIC_URL = f'{SCRIPT_PREFIX}/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'templates', 'static')
 ]
 
-MEDIA_URL = f'{FORCE_SCRIPT_NAME}/media/'
+MEDIA_URL = f'{SCRIPT_PREFIX}/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 MESSAGE_TAGS = {
@@ -198,7 +201,6 @@ INTERNAL_IPS = [
     # ...
 ]
 
-MEDIA_URL = f"{FORCE_SCRIPT_NAME}/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 
@@ -228,8 +230,14 @@ if AZURE_ACCOUNT_NAME and AZURE_ACCOUNT_KEY:
                 
     )
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-USE_X_FORWARDED_HOST = True
+# Forwarded headers are trustworthy only behind a proxy that overwrites them.
+TRUST_PROXY_SSL_HEADER = os.getenv("TRUST_PROXY_SSL_HEADER", "False").lower() == "true"
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if TRUST_PROXY_SSL_HEADER else None
+)
+# Trust X-Forwarded-Host only when the reverse proxy is configured to replace
+# client-supplied values. Django's normal Host validation remains the default.
+USE_X_FORWARDED_HOST = os.getenv("USE_X_FORWARDED_HOST", "False").lower() == "true"
 
 if not DEBUG:
     SESSION_COOKIE_SECURE = True

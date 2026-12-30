@@ -24,7 +24,9 @@ jobs:
             git reset --hard origin/producao
             git clean -fd
             docker compose down
-            docker compose up -d --build
+            docker compose build
+            docker compose run --rm ecommerce python manage.py popular_catalogo
+            docker compose up -d
             docker image prune -f
             sleep 10
-            curl -I https://lojatech.store
+            curl --fail --silent --show-error --head https://lojatech.store

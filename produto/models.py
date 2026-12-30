@@ -68,7 +68,6 @@ class Produto(models.Model):
         original_width, original_height = img_pil.size
 
         if original_width <= new_width:
-            print('Retornando, largura menor que a nova largura.')
             img_pil.close()
             return
 

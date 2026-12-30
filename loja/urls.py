@@ -52,15 +52,10 @@ if settings.DEBUG:
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-
-# In this deployment, media requests can arrive either as /media/... or
-# /ecomecer/media/... depending on proxy routing. Keep both mapped.
-urlpatterns += [
-    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
-]
-
-if settings.FORCE_SCRIPT_NAME:
-    script_prefix = settings.FORCE_SCRIPT_NAME.strip('/')
-    urlpatterns += [
-        re_path(rf'^{script_prefix}/media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
-    ]
+    # Preserve the unprefixed alias used by the local study setup when the
+    # application also has FORCE_SCRIPT_NAME configured. Never serve uploads
+    # through Django's development file server in production.
+    if settings.FORCE_SCRIPT_NAME and not settings.MEDIA_URL.startswith(("http://", "https://")):
+        urlpatterns += [
+            re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+        ]
