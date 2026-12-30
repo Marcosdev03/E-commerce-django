@@ -45,6 +45,8 @@ class CatalogDataIntegrityTests(SimpleTestCase):
         items = self.catalog["items"]
         paths = [item["image_local"] for item in items]
         self.assertEqual(len(set(paths)), 800)
+        image_path_limit = Produto._meta.get_field("imagem").max_length
+        self.assertGreaterEqual(image_path_limit, max(map(len, paths)))
 
         for relative_path in paths:
             path = (MEDIA_ROOT / relative_path).resolve()
